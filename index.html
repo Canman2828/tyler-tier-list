@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tyler, The Creator — Song Tier List</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #101014;
+    --panel: #1a1a21;
+    --panel2: #22222b;
+    --text: #f2f0eb;
+    --muted: #9a97a3;
+    --accent: #e94f37;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding-bottom: 140px; /* room for sticky player */
+  }
+
+  header {
+    padding: 28px 24px 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin-top: 6px; font-size: 14px; }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; }
+  .toolbar button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid #34343f;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .toolbar button:hover { background: #2d2d38; }
+  .toolbar button.danger:hover { background: #4a2020; border-color: #7a3030; }
+  #progress { color: var(--muted); font-size: 13px; }
+
+  main { padding: 0 24px; max-width: 1500px; margin: 0 auto; }
+
+  /* ---- Tier rows ---- */
+  .tier-row {
+    display: flex;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .tier-label {
+    flex: 0 0 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 800;
+    color: #14141a;
+    user-select: none;
+  }
+  .tier-drop {
+    flex: 1;
+    min-height: 76px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    padding: 8px;
+  }
+  .tier-drop.drag-over { outline: 2px dashed rgba(255,255,255,.35); outline-offset: -4px; background: var(--panel2); }
+
+  .tier-Splus .tier-label { background: linear-gradient(135deg, #ffd700, #ff8c00); }
+  .tier-S .tier-label { background: #ff7f7f; }
+  .tier-A .tier-label { background: #ffbf7f; }
+  .tier-B .tier-label { background: #ffdf7f; }
+  .tier-C .tier-label { background: #7fff7f; }
+  .tier-D .tier-label { background: #7fbfff; }
+
+  /* ---- Song chips ---- */
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--panel2);
+    border: 1px solid #34343f;
+    border-left: 4px solid var(--album-color, #666);
+    border-radius: 7px;
+    padding: 5px 8px 5px 6px;
+    cursor: grab;
+    max-width: 240px;
+    user-select: none;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .chip:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+  .chip.dragging { opacity: .35; }
+  .chip.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .chip img {
+    width: 30px; height: 30px;
+    border-radius: 4px;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+  .chip .title {
+    font-size: 12.5px;
+    line-height: 1.25;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .chip .play {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #34343f;
+    color: var(--text);
+    font-size: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s;
+  }
+  .chip .play:hover { background: var(--accent); }
+  .chip.playing .play { background: var(--accent); }
+
+  /* ---- Unranked pool ---- */
+  #pool-section { margin-top: 34px; }
+  #pool-section > h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .album-group {
+    background: var(--panel);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .album-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--panel2);
+    border-left: 5px solid var(--album-color, #666);
+  }
+  .album-head img { width: 42px; height: 42px; border-radius: 6px; }
+  .album-head .name { font-weight: 700; font-size: 15px; }
+  .album-head .year { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .album-drop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    min-height: 30px;
+  }
+  .album-drop.drag-over { outline: 2px dashed rgba(255,255,255,.35); outline-offset: -4px; }
+  .album-drop:empty::after {
+    content: "All ranked ✓";
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px;
+  }
+
+  /* ---- Sticky player ---- */
+  #player-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(16,16,20,.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #2c2c36;
+    padding: 10px 24px 12px;
+    z-index: 50;
+  }
+  #player-bar .hint {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 24px 0;
+  }
+  #player-wrap { max-width: 900px; margin: 0 auto; display: none; }
+  #player-wrap.active { display: block; }
+  #player-wrap iframe {
+    width: 100%;
+    height: 80px;
+    border: none;
+    border-radius: 12px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Tyler, The Creator <span>Song Tier List</span></h1>
+    <p>Flower Boy → Don't Tap The Glass · 74 songs · drag songs into tiers · click ▶ for a snippet</p>
+  </div>
+  <div class="toolbar">
+    <span id="progress"></span>
+    <button id="reset-btn" class="danger">Reset tier list</button>
+  </div>
+</header>
+
+<main>
+  <section id="tiers"></section>
+
+  <section id="pool-section">
+    <h2>Unranked — drag from here</h2>
+    <div id="pool"></div>
+  </section>
+</main>
+
+<div id="player-bar">
+  <div class="hint" id="player-hint">Click the ▶ on any song to load a snippet player here.</div>
+  <div id="player-wrap"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const TIERS = ["S+", "S", "A", "B", "C", "D"];
+const ALBUM_COLORS = {
+  "flower-boy": "#f6c94c",   // Flower Boy yellow
+  "igor": "#f2a8c0",         // IGOR pink
+  "cmiygl": "#8fd0e8",       // CMIYGL passport blue
+  "chromakopia": "#5a7d5a",  // Chromakopia military green
+  "dttg": "#e94f37",         // DTTG orange-red
+};
+const STORAGE_KEY = "tyler-tier-list-v1";
+
+const trackById = {};
+ALBUMS.forEach(album => album.tracks.forEach(t => {
+  trackById[t.id] = { ...t, album };
+}));
+
+// ---------- build tier rows ----------
+const tiersEl = document.getElementById("tiers");
+TIERS.forEach(tier => {
+  const row = document.createElement("div");
+  row.className = `tier-row tier-${tier.replace("+", "plus")}`;
+  row.innerHTML = `<div class="tier-label">${tier}</div>`;
+  const drop = document.createElement("div");
+  drop.className = "tier-drop";
+  drop.dataset.tier = tier;
+  row.appendChild(drop);
+  tiersEl.appendChild(row);
+  wireDropZone(drop);
+});
+
+// ---------- build unranked pool ----------
+const poolEl = document.getElementById("pool");
+const albumDrops = {};
+ALBUMS.forEach(album => {
+  const group = document.createElement("div");
+  group.className = "album-group";
+  group.style.setProperty("--album-color", ALBUM_COLORS[album.key]);
+  group.innerHTML = `
+    <div class="album-head" style="--album-color:${ALBUM_COLORS[album.key]}">
+      <img src="${album.cover}" alt="">
+      <div>
+        <div class="name">${album.name}</div>
+        <div class="year">${album.year} · ${album.tracks.length} songs</div>
+      </div>
+    </div>`;
+  const drop = document.createElement("div");
+  drop.className = "album-drop";
+  drop.dataset.album = album.key;
+  group.appendChild(drop);
+  poolEl.appendChild(group);
+  albumDrops[album.key] = drop;
+  wireDropZone(drop);
+});
+
+// ---------- chips ----------
+function makeChip(track) {
+  const chip = document.createElement("div");
+  chip.className = "chip";
+  chip.draggable = true;
+  chip.dataset.id = track.id;
+  chip.style.setProperty("--album-color", ALBUM_COLORS[track.album.key]);
+  chip.title = `${track.title} — ${track.album.name}`;
+  chip.innerHTML = `
+    <img src="${track.album.cover}" alt="">
+    <span class="title">${track.title}</span>
+    <button class="play" title="Play snippet">▶</button>`;
+
+  chip.addEventListener("dragstart", e => {
+    e.dataTransfer.setData("text/plain", track.id);
+    e.dataTransfer.effectAllowed = "move";
+    chip.classList.add("dragging");
+  });
+  chip.addEventListener("dragend", () => chip.classList.remove("dragging"));
+  chip.querySelector(".play").addEventListener("click", e => {
+    e.stopPropagation();
+    playTrack(track.id);
+  });
+  return chip;
+}
+
+// ---------- drag & drop ----------
+function wireDropZone(zone) {
+  zone.addEventListener("dragover", e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    zone.classList.add("drag-over");
+  });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+  zone.addEventListener("drop", e => {
+    e.preventDefault();
+    zone.classList.remove("drag-over");
+    const id = e.dataTransfer.getData("text/plain");
+    const chip = document.querySelector(`.chip[data-id="${CSS.escape(id)}"]`);
+    if (!chip) return;
+
+    if (zone.dataset.tier) {
+      // insert at horizontal position within the tier
+      const after = [...zone.querySelectorAll(".chip:not(.dragging)")].find(c => {
+        const r = c.getBoundingClientRect();
+        return e.clientY < r.top || (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2);
+      });
+      zone.insertBefore(chip, after || null);
+    } else {
+      // dropped back to pool -> return to home album in original order
+      returnToPool(chip);
+    }
+    saveState();
+    updateProgress();
+  });
+}
+
+function returnToPool(chip) {
+  const track = trackById[chip.dataset.id];
+  const home = albumDrops[track.album.key];
+  const order = track.album.tracks.map(t => t.id);
+  const myIndex = order.indexOf(track.id);
+  const after = [...home.querySelectorAll(".chip")].find(
+    c => order.indexOf(c.dataset.id) > myIndex
+  );
+  home.insertBefore(chip, after || null);
+}
+
+// pool section as a whole accepts drops too
+const poolSection = document.getElementById("pool-section");
+poolSection.addEventListener("dragover", e => e.preventDefault());
+poolSection.addEventListener("drop", e => {
+  const id = e.dataTransfer.getData("text/plain");
+  const chip = document.querySelector(`.chip[data-id="${CSS.escape(id)}"]`);
+  if (chip && !e.target.closest(".album-drop")) {
+    e.preventDefault();
+    returnToPool(chip);
+    saveState();
+    updateProgress();
+  }
+});
+
+// ---------- auto-scroll while dragging near screen edges ----------
+const SCROLL_EDGE = 120;   // px from top/bottom that triggers scrolling
+const SCROLL_MAX = 22;     // max px per frame
+let scrollSpeed = 0, scrollRAF = null;
+
+function scrollStep() {
+  if (scrollSpeed !== 0) {
+    window.scrollBy(0, scrollSpeed);
+    scrollRAF = requestAnimationFrame(scrollStep);
+  } else {
+    scrollRAF = null;
+  }
+}
+
+document.addEventListener("dragover", e => {
+  const fromTop = e.clientY;
+  const fromBottom = window.innerHeight - e.clientY;
+  if (fromTop < SCROLL_EDGE) {
+    scrollSpeed = -SCROLL_MAX * (1 - fromTop / SCROLL_EDGE);
+  } else if (fromBottom < SCROLL_EDGE) {
+    scrollSpeed = SCROLL_MAX * (1 - fromBottom / SCROLL_EDGE);
+  } else {
+    scrollSpeed = 0;
+  }
+  if (scrollSpeed !== 0 && !scrollRAF) scrollRAF = requestAnimationFrame(scrollStep);
+});
+
+["drop", "dragend"].forEach(ev =>
+  document.addEventListener(ev, () => { scrollSpeed = 0; })
+);
+
+// ---------- player ----------
+let currentPlaying = null;
+function playTrack(id) {
+  const wrap = document.getElementById("player-wrap");
+  const hint = document.getElementById("player-hint");
+  wrap.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  wrap.classList.add("active");
+  hint.style.display = "none";
+  if (currentPlaying) currentPlaying.classList.remove("playing");
+  currentPlaying = document.querySelector(`.chip[data-id="${CSS.escape(id)}"]`);
+  if (currentPlaying) currentPlaying.classList.add("playing");
+}
+
+// ---------- persistence ----------
+function saveState() {
+  const state = {};
+  TIERS.forEach(tier => {
+    state[tier] = [...document.querySelector(`.tier-drop[data-tier="${tier}"]`).children]
+      .map(c => c.dataset.id);
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function updateProgress() {
+  const ranked = document.querySelectorAll(".tier-drop .chip").length;
+  document.getElementById("progress").textContent =
+    `${ranked} / ${Object.keys(trackById).length} ranked`;
+}
+
+// ---------- init ----------
+function init() {
+  const state = loadState();
+  const placed = new Set();
+  TIERS.forEach(tier => {
+    const zone = document.querySelector(`.tier-drop[data-tier="${tier}"]`);
+    (state[tier] || []).forEach(id => {
+      if (trackById[id] && !placed.has(id)) {
+        zone.appendChild(makeChip(trackById[id]));
+        placed.add(id);
+      }
+    });
+  });
+  ALBUMS.forEach(album => {
+    album.tracks.forEach(t => {
+      if (!placed.has(t.id)) albumDrops[album.key].appendChild(makeChip(trackById[t.id]));
+    });
+  });
+  updateProgress();
+}
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (!confirm("Clear the whole tier list and start over?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll(".tier-drop .chip").forEach(chip => returnToPool(chip));
+  updateProgress();
+});
+
+init();
+</script>
+</body>
+</html>
